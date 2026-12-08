@@ -38,7 +38,7 @@ bullets = [
   "Built ETL pipelines ingesting client usage data from <MISSING> sources (<MISSING> rows a day) with ECS/Kubernetes, SQS, Glue and PySpark.",
   "Re-architected internal AWS workloads, cutting the monthly bill by more than 60% (<MISSING> a year).",
   "Tracked $10M+ AWS Enterprise Discount Program commitments for Fortune 100 clients against actual usage: billing data in S3 and Glue, a dbt semantic layer in Redshift, QuickSight dashboards; identified <MISSING> in annual savings.",
-  "Led a team of up to 6 analysts while building the cost-analysis platform, and coached one into a junior Data Engineer role over <MISSING> months.",
+  "Joined as Cloud Economics Manager, leading a team of up to 6 analysts while building the cost-analysis platform; mentored one into a junior Data Engineer role over <MISSING> months.",
 ]
 
 [[jobs]]
