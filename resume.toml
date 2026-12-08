@@ -1,0 +1,93 @@
+# The resume's content. `uv run build.py` (see README.md) turns this into
+# DavidSchneiderResume.docx, .pdf and .svg.
+#
+# <MISSING> marks a number still to be filled in; the build counts them.
+#
+# Any bullet or certification can be written as
+#   { text = "...", only = ["finops"] }
+# to appear only in that variant (`uv run build.py --variant finops`). Plain
+# strings appear in every variant.
+
+name = "David Schneider"
+# One centered line per inner list.
+contact = [
+  ["Denver, CO", "(508) 397-2351", "david@davidtschneider.com"],
+  ["davidtschneider.com", "linkedin.com/in/davidtschneider", "github.com/davidschneider04"],
+]
+
+summary = """
+Senior Data Engineer with 12 years in data, the last four building cloud data \
+platforms on AWS and GCP. Analytics and FinOps expertise for delivering \
+actionable insights at sensible cost.
+"""
+
+# One entry per employer: the company heads it, with its roles listed under
+# it. A role's dates are optional; leave them off when there is only one.
+[[jobs]]
+company = "Ollion"
+location = "Denver, CO"
+dates = "Sep 2022 - Present"
+roles = [{ title = "Senior Data Engineer" }]
+bullets = [
+  "Built Cloud Cost Assistant, an LLM chatbot and Model Context Protocol (MCP) server that answers client cost questions with dynamically rendered charts in Ollion's web platform; used by <MISSING> clients, <MISSING> questions a month.",
+  "Designed and documented a cloud-cost pipeline from scratch that processes 1B+ billing rows daily for <MISSING> clients (<MISSING> in annual cloud spend): BigQuery and dbt, orchestrated with Cloud Composer (Airflow) and Argo, deployed with Terraform.",
+  "Set the team's dbt standards: layered staging, intermediate and mart models, sqlfluff linting, and tests and docs required by CI on every pull request (<MISSING> models, <MISSING> tests), with project health monitored in docglow.",
+  "Led a SQL Server-on-EC2 to RDS migration as technical lead and the client's main contact: DMS replication of <MISSING> TB, transforms orchestrated with Step Functions, Glue/PySpark and Postgres stored procedures; delivered in <MISSING> weeks.",
+  "Built ETL pipelines ingesting client usage data from <MISSING> sources (<MISSING> rows a day) with ECS/Kubernetes, SQS, Glue and PySpark.",
+  "Re-architected internal AWS workloads, cutting the monthly bill by more than 60% (<MISSING> a year).",
+  "Tracked $10M+ AWS Enterprise Discount Program commitments for Fortune 100 clients against actual usage: billing data in S3 and Glue, a dbt semantic layer in Redshift, QuickSight dashboards; identified <MISSING> in annual savings.",
+  "Led a team of up to 6 analysts while building the cost-analysis platform, and coached one into a junior Data Engineer role over <MISSING> months.",
+]
+
+[[jobs]]
+company = "Sling TV"
+location = "Denver, CO"
+dates = "Sep 2019 - Jul 2022"
+roles = [
+  { title = "Data Science Manager (team of 2)", dates = "Mar 2022 - Jul 2022" },
+  { title = "Senior Business Operations Analyst" },
+  { title = "Business Operations Analyst III" },
+]
+bullets = [
+  "Maintained ETL for custom SQL tables of billions of rows, partitioned as Parquet, and built a Flask web app cataloging data lake tables and their business context.",
+  "Led the team's move to GitLab version control, packaged shared Python code as installable libraries, and automated customer reports on a scheduled AWS EC2 instance.",
+  "Built NLP topic classification over cancellation comments, support chats and Reddit posts (SQL, Python, Tableau), and linked video quality-of-service issues to churn for executives.",
+]
+
+[[jobs]]
+company = "Vail Resorts"
+location = "Broomfield, CO"
+dates = "Nov 2014 - Jul 2019"
+roles = [
+  { title = "Senior Database Marketing Analyst", dates = "Oct 2016 - Jul 2019" },
+  { title = "CRM Campaign Analyst", dates = "Nov 2014 - Oct 2016" },
+]
+bullets = [
+  "Tested the merger of 7+ acquired companies' databases and a new data warehouse rollout (SQL, Alteryx).",
+  "Automated hundreds of Season Pass email campaigns in SQL/Python, each reaching up to millions of customers.",
+]
+
+[[skills]]
+label = "Languages and data"
+items = "Python, SQL, PySpark, dbt, sqlfluff, BigQuery, Redshift, Postgres, Snowflake, Parquet"
+
+[[skills]]
+label = "Cloud and infrastructure"
+items = "AWS (Glue, Step Functions, DMS, RDS, ECS, SQS, S3, QuickSight), GCP (Cloud Composer/Airflow, Cloud Workflows), Terraform, Kubernetes, Argo, CI/CD, Git"
+
+[[skills]]
+label = "AI"
+items = "LLM applications, MCP servers, Claude"
+
+[certifications]
+items = [
+  "Anthropic Claude Certified Architect and Developer (Professional, 2026)",
+  "AWS Associate: Data Engineer, Machine Learning Engineer, Solutions Architect, SysOps (2024-2025)",
+  { text = "FinOps Certified Practitioner (2022) and Engineer (2024)", only = ["finops"] },
+  "SnowPro Core (2023)",
+]
+
+[[education]]
+school = "Cornell University"
+degree = "B.S. Human Development"
+years = "2009 - 2013"
