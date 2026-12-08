@@ -1,0 +1,107 @@
+name: Sync to site
+
+# When a new build of the resume lands on master, copy the .pdf and .docx into
+# davidtschneider.com and open a pull request there from the branch
+# `resume-update`. Merging that pull request is what publishes the resume: the
+# site deploys from its own main, and nothing here touches main directly.
+#
+# Only the committed outputs are copied, never rebuilt here, so what the site
+# gets is byte for byte what was reviewed in this repository.
+on:
+  push:
+    branches: [master]
+    paths:
+      - DavidSchneiderResume.pdf
+      - DavidSchneiderResume.docx
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push supersedes an older one: both copy whatever master holds, and
+# the branch they write is rebuilt from scratch each time.
+concurrency:
+  group: sync-site
+  cancel-in-progress: true
+
+env:
+  SITE_REPO: davidschneider04/davidtschneiderdotcom
+  BRANCH: resume-update
+
+# Actions are pinned to full commit SHAs, the same releases as the site's
+# deploy.yml; see the note at the top of that file for why.
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: resume
+          persist-credentials: false
+
+      # The build allows placeholders so a draft can be laid out before the
+      # numbers are known. The public copy must not have any.
+      - name: Refuse a resume with placeholders
+        run: |
+          if grep -n '<MISSING>' resume/resume.toml; then
+            echo "::error file=resume.toml::<MISSING> placeholders left; the site was not updated"
+            exit 1
+          fi
+
+      # SITE_TOKEN is a fine-grained personal access token limited to the site
+      # repository, with Contents and Pull requests set to read and write. The
+      # workflow's own GITHUB_TOKEN can't reach another repository. A pull
+      # request opened with a personal token also runs the site's `build`
+      # check, which one opened with GITHUB_TOKEN would not.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.SITE_REPO }}
+          ref: main
+          path: site
+          token: ${{ secrets.SITE_TOKEN }}
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+
+      # The site shows a WebP rendered from the PDF, and its build fails when
+      # that picture is older than the PDF. Re-render only when the PDF
+      # changed: a re-render of the same PDF can still differ by a few bytes,
+      # which would open a pull request with nothing in it worth reading.
+      - name: Copy the resume into the site
+        working-directory: site
+        run: |
+          cp ../resume/DavidSchneiderResume.pdf ../resume/DavidSchneiderResume.docx assets/img/
+          if ! git diff --quiet -- assets/img/DavidSchneiderResume.pdf; then
+            uv sync --frozen
+            make resume-preview
+          fi
+          git add assets/img
+          git status --short
+
+      # The branch is reset to the site's main plus one commit on every run,
+      # so commits pushed to it by hand are overwritten.
+      - name: Open or update the pull request
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ secrets.SITE_TOKEN }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          if git diff --cached --quiet; then
+            echo "the site already has this resume"
+            exit 0
+          fi
+          git switch -c "$BRANCH"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Update the resume" -m "Copied from $SOURCE"
+          gh auth setup-git
+          git push --force origin "$BRANCH"
+
+          open=$(gh pr list --repo "$SITE_REPO" --head "$BRANCH" --state open --json number -q '.[].number')
+          if [ -n "$open" ]; then
+            echo "updated pull request #$open"
+          else
+            gh pr create --repo "$SITE_REPO" --base main --head "$BRANCH" \
+              --title "Update the resume" \
+              --body "The resume as built at $SOURCE. The preview is re-rendered whenever the PDF changes. Merging this deploys it."
+          fi

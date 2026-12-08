@@ -28,6 +28,27 @@ uv run build.py --variant finops   # writes DavidSchneiderResume-finops.*
 
 Variant outputs are not committed; the default build is the public one.
 
+## Publishing
+
+The resume on davidtschneider.com updates through a pull request, not
+directly. When a push to `master` changes the `.pdf` or `.docx`,
+`.github/workflows/sync-site.yml` copies both into the site repository,
+re-renders the site's preview image from the PDF, and opens a pull request
+there from the branch `resume-update` (or updates the one already open).
+Merging it deploys the site.
+
+The workflow refuses to run while `resume.toml` has `<MISSING>`
+placeholders. It can also be started by hand from the Actions tab.
+
+It needs one secret, `SITE_TOKEN`: a fine-grained personal access token
+whose repository access is only `davidtschneiderdotcom`, with Contents and
+Pull requests set to read and write. When the token expires the workflow
+fails at its second checkout; make a new one and replace the secret:
+
+```sh
+gh secret set SITE_TOKEN --repo davidschneider04/resume
+```
+
 ## How it works
 
 `build.py` lays the page out once, as the `.docx`. LibreOffice converts that

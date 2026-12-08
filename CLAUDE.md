@@ -11,5 +11,6 @@ git ls-files -z | xargs -0 grep -nIP '\x{2014}|\x{2013}'
 ```
 
 `resume.toml` is the source; the `.docx`, `.pdf` and `.svg` are build output,
-committed because davidtschneider.com links to them. Run `uv run build.py`
-after every content change and commit the outputs with it.
+committed because `.github/workflows/sync-site.yml` copies the `.pdf` and
+`.docx` to davidtschneider.com from master. Run `uv run build.py` after every
+content change and commit the outputs with it.
