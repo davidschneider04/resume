@@ -62,6 +62,14 @@ class Resume:
         normal.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), FONT)
         normal.paragraph_format.space_after = Pt(0)
         normal.paragraph_format.line_spacing = 1.0
+        # The template's bullet is U+F0B7 in the Symbol font, a private-use
+        # character that an ATS reads out of the PDF as junk.
+        for lvl_text in self.doc.part.numbering_part.element.iter(qn("w:lvlText")):
+            if lvl_text.get(qn("w:val")) == "":
+                lvl_text.set(qn("w:val"), "•")
+                for fonts in lvl_text.getparent().iter(qn("w:rFonts")):
+                    fonts.set(qn("w:ascii"), FONT)
+                    fonts.set(qn("w:hAnsi"), FONT)
 
     def para(self, *, before=0, after=0, align=None, tab=False, style=None):
         p = self.doc.add_paragraph(style=style)
@@ -128,18 +136,21 @@ def build_docx(data, path, variant):
     r.heading("Summary")
     r.run(r.para(), " ".join(data["summary"].split()))
 
-    r.heading("Experience")
+    r.heading("Work Experience")
     for i, job in enumerate(data["jobs"]):
         roles = job["roles"]
         p = r.para(before=0 if i == 0 else 5, tab=True)
         p.paragraph_format.keep_with_next = True
         r.run(p, job["company"], size=BODY_PT + 1, bold=True)
-        r.run(p, f"{SEP}{job['location']}")
+        r.run(p, f", {job['location']}")
         r.run(p, f"\t{job['dates']}")
-        p = r.para(after=1)
-        p.paragraph_format.keep_with_next = True
-        titles = (f"{role['title']}, {role['dates']}" if "dates" in role else role["title"] for role in roles)
-        r.run(p, SEP.join(titles), italic=True)
+        # One line per role, so an ATS can pair each title with its dates.
+        for j, role in enumerate(roles):
+            p = r.para(after=1 if j == len(roles) - 1 else 0, tab=True)
+            p.paragraph_format.keep_with_next = True
+            r.run(p, role["title"], italic=True)
+            if "dates" in role:
+                r.run(p, f"\t{role['dates']}")
         for text in pick(job["bullets"], variant):
             r.bullet(text)
 

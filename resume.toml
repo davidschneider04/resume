@@ -22,7 +22,9 @@ actionable insights at sensible cost.
 """
 
 # One entry per employer: the company heads it, with its roles listed under
-# it. A role's dates are optional; leave them off when there is only one.
+# it, one line each. A role's dates are optional; leave them off when there
+# is only one. Keep titles to the title alone: an ATS reads the whole line as
+# the job title.
 [[jobs]]
 company = "Ollion"
 location = "Denver, CO"
@@ -44,11 +46,12 @@ company = "Sling TV"
 location = "Denver, CO"
 dates = "Sep 2019 - Jul 2022"
 roles = [
-  { title = "Data Science Manager (team of 2)", dates = "Mar 2022 - Jul 2022" },
-  { title = "Senior Business Operations Analyst" },
-  { title = "Business Operations Analyst III" },
+  { title = "Data Science Manager", dates = "Mar 2022 - Jul 2022" },
+  { title = "Senior Business Operations Analyst", dates = "Jun 2021 - Mar 2022" },
+  { title = "Business Operations Analyst III", dates = "Sep 2019 - Jun 2021" },
 ]
 bullets = [
+  "Managed a team of 2 as Data Science Manager.",
   "Maintained ETL for custom SQL tables of billions of rows, partitioned as Parquet, and built a Flask web app cataloging data lake tables and their business context.",
   "Led the team's move to GitLab version control, packaged shared Python code as installable libraries, and automated customer reports on a scheduled AWS EC2 instance.",
   "Built NLP topic classification over cancellation comments, support chats and Reddit posts (SQL, Python, Tableau), and linked video quality-of-service issues to churn for executives.",
